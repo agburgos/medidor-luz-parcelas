@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { googleCalendarLink } from '@/lib/googleCalendar'
+import { separarLugar } from '@/lib/lugar'
 
 interface Asamblea {
   id: string; titulo: string; tipo: string; fecha: string; hora_inicio: string | null; lugar: string | null; estado: string
@@ -36,7 +37,7 @@ export default function AsambleasParceleroPage() {
                 <p className="font-medium">{a.titulo}</p>
                 <p className="text-sm text-gray-500">
                   {new Date(a.fecha + 'T00:00:00').toLocaleDateString('es-CL')}
-                  {a.lugar ? ` · ${a.lugar}` : ''} · <span className="capitalize">{a.tipo}</span>
+                  {separarLugar(a.lugar).texto ? ` · ${separarLugar(a.lugar).texto}` : ''} · <span className="capitalize">{a.tipo}</span>
                 </p>
               </div>
               <span className={`text-xs px-2 py-1 rounded-full font-medium ${ESTADOS[a.estado]}`}>{a.estado}</span>
@@ -50,6 +51,16 @@ export default function AsambleasParceleroPage() {
             >
               📅 Agregar a Google Calendar
             </a>
+            {separarLugar(a.lugar).url && (
+              <a
+                href={separarLugar(a.lugar).url!}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block mt-2 ml-4 text-xs font-medium text-blue-600 hover:underline"
+              >
+                💻 Unirse a la reunión
+              </a>
+            )}
           </div>
         ))}
         {asambleas.length === 0 && (

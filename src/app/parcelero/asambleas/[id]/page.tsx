@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
+import { separarLugar } from '@/lib/lugar'
 
 interface Asamblea {
   titulo: string; tipo: string; fecha: string; hora_inicio: string | null; lugar: string | null; estado: string; resumen: string | null
@@ -59,8 +60,18 @@ export default function DetalleAsambleaParceleroPage() {
         <p className="text-gray-500 text-sm">
           {new Date(asamblea.fecha + 'T00:00:00').toLocaleDateString('es-CL')}
           {asamblea.hora_inicio ? ` · ${asamblea.hora_inicio.slice(0,5)}` : ''}
-          {asamblea.lugar ? ` · ${asamblea.lugar}` : ''} · <span className="capitalize">{asamblea.tipo}</span>
+          {separarLugar(asamblea.lugar).texto ? ` · ${separarLugar(asamblea.lugar).texto}` : ''} · <span className="capitalize">{asamblea.tipo}</span>
         </p>
+        {separarLugar(asamblea.lugar).url && (
+          <a
+            href={separarLugar(asamblea.lugar).url!}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block mt-3 bg-blue-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-blue-700"
+          >
+            💻 Unirse a la reunión
+          </a>
+        )}
       </div>
 
       {asamblea.resumen && (
