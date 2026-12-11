@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   let query = supabase
     .from('votaciones')
     .select('id, titulo, descripcion, tipo_conteo, es_secreta, visibilidad_resultados, estado, fecha_inicio, fecha_cierre, permite_opciones_vecinos')
-    .order('fecha_cierre', { ascending: true })
+    .order('created_at', { ascending: false }) // las más nuevas primero
 
   // Parceleros ven solo votaciones abiertas
   if (sesion.rol === 'parcelero') {
