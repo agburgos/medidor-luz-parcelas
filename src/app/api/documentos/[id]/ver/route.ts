@@ -3,16 +3,25 @@ import { createServiceClient } from '@/lib/supabase/server'
 import { getSesion } from '@/lib/auth'
 
 // Muestra una presentación HTML subida como documento. Storage entrega los .html
-// como texto plano, así que se sirven desde aquí. Solo para el comité y dentro de
-// un sandbox sin acceso al sitio ni a las cookies de la sesión.
+// como texto plano, así que se sirven desde aquí, dentro de un sandbox sin acceso
+// al sitio ni a las cookies de la sesión. Los vecinos solo pueden abrir las que no
+// están marcadas "solo comité" ni pertenecen a una asamblea de directiva o privada.
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const sesion = await getSesion()
-  if (!sesion || sesion.rol !== 'comite') return NextResponse.json({ error: 'No autorizado' }, { status: 403 })
+  if (!sesion || (sesion.rol !== 'comite' && !sesion.parcelaId)) return NextResponse.json({ error: 'No autorizado' }, { status: 403 })
 
   const supabase = createServiceClient()
-  const { data: doc } = await supabase.from('documentos').select('archivo_url').eq('id', id).maybeSingle()
+  const { data: doc } = await supabase.from('documentos').select('archivo_url, solo_comite, asamblea_id').eq('id', id).maybeSingle()
   if (!doc) return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
+  if (sesion.rol !== 'comite') {
+    const { data: asamblea } = doc.asamblea_id
+      ? await supabase.from('asambleas').select('tipo').eq('id', doc.asamblea_id).maybeSingle()
+      : { data: null }
+    if (doc.solo_comite || asamblea?.tipo === 'directiva' || asamblea?.tipo === 'privada') {
+      return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
+    }
+  }
 
   const marca = '/object/public/archivos/'
   const idx = doc.archivo_url.indexOf(marca)

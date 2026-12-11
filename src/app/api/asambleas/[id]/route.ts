@@ -30,7 +30,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     : null
 
   return NextResponse.json({
-    asamblea, asistentes: asistentes ?? [], acuerdos: acuerdos ?? [], documentos: documentos ?? [],
+    asamblea, asistentes: asistentes ?? [], acuerdos: acuerdos ?? [],
+    documentos: (documentos ?? []).filter((d: { solo_comite?: boolean }) => sesion?.rol === 'comite' || !d.solo_comite),
     reacciones: { likes, dislikes, mi_reaccion: miReaccion },
   })
 }

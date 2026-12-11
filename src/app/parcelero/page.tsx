@@ -1,3 +1,4 @@
+import { enlaceDocumento } from '@/lib/documentos'
 import { createServiceClient } from '@/lib/supabase/server'
 import { getSesion } from '@/lib/auth'
 import { redirect } from 'next/navigation'
@@ -60,11 +61,11 @@ export default async function ParceleroDashboard() {
   const idsAsambleaDirectiva = new Set((asambleasDirectiva ?? []).map((a: { id: string }) => a.id))
   const { data: documentosRaw } = await supabase
     .from('documentos')
-    .select('id, nombre, categoria, archivo_url, created_at, asamblea_id')
+    .select('id, nombre, categoria, archivo_url, created_at, asamblea_id, solo_comite')
     .order('created_at', { ascending: false })
     .limit(20)
   const documentos = (documentosRaw ?? [])
-    .filter((d: { asamblea_id: string | null }) => !d.asamblea_id || !idsAsambleaDirectiva.has(d.asamblea_id))
+    .filter((d: { asamblea_id: string | null; solo_comite?: boolean }) => !d.solo_comite && (!d.asamblea_id || !idsAsambleaDirectiva.has(d.asamblea_id)))
     .slice(0, 5)
 
   const $ = (n: number) => '$' + Math.round(n).toLocaleString('es-CL')
@@ -137,7 +138,7 @@ export default async function ParceleroDashboard() {
                 <td className="px-4 py-2">{d.nombre}</td>
                 <td className="px-4 py-2">{CATEGORIAS[d.categoria] ?? d.categoria}</td>
                 <td className="px-4 py-2 text-gray-500">{new Date(d.created_at).toLocaleDateString('es-CL')}</td>
-                <td className="px-4 py-2"><a href={d.archivo_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver</a></td>
+                <td className="px-4 py-2"><a href={enlaceDocumento(d)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver</a></td>
               </tr>
             ))}
             {(!documentos || documentos.length === 0) && (

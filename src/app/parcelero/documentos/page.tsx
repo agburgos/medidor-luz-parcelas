@@ -1,5 +1,6 @@
 'use client'
 
+import { enlaceDocumento } from '@/lib/documentos'
 import { useState, useEffect } from 'react'
 
 interface Documento { id: string; nombre: string; categoria: string; archivo_url: string; created_at: string }
@@ -40,7 +41,7 @@ export default function DocumentosParceleroPage() {
                 <td className="px-4 py-2">{d.nombre}</td>
                 <td className="px-4 py-2">{CATEGORIAS[d.categoria] ?? d.categoria}</td>
                 <td className="px-4 py-2 text-gray-500">{new Date(d.created_at).toLocaleDateString('es-CL')}</td>
-                <td className="px-4 py-2"><a href={d.archivo_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver</a></td>
+                <td className="px-4 py-2"><a href={enlaceDocumento(d)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver</a></td>
               </tr>
             ))}
             {documentos.length === 0 && (
